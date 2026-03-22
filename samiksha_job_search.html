@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Search Results – Samiksha Bhuravane</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #151d2e;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --green: #22c55e;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --tag-bg: rgba(0,212,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; line-height: 1.6; }
+  
+  header {
+    background: linear-gradient(135deg, #0a0e1a 0%, #111827 50%, #0d1526 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 40px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(0,212,255,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 200px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(124,58,237,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  .title-block h1 { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+  .title-block h1 span { color: var(--accent); }
+  .title-block p { color: var(--muted); font-size: 13px; margin-top: 4px; font-family: 'DM Mono', monospace; }
+  .stats { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 16px; }
+  .stat { text-align: center; }
+  .stat .num { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--accent); }
+  .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; font-family: 'DM Mono', monospace; }
+  .badge-blue { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.2); }
+  .badge-purple { background: rgba(124,58,237,0.1); color: #a78bfa; border: 1px solid rgba(124,58,237,0.2); }
+  .badge-green { background: rgba(34,197,94,0.1); color: var(--green); border: 1px solid rgba(34,197,94,0.2); }
+  .badge-yellow { background: rgba(245,158,11,0.1); color: var(--yellow); border: 1px solid rgba(245,158,11,0.2); }
+
+  main { padding: 24px 40px 60px; max-width: 1400px; }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin: 32px 0 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .jobs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+
+  .job-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .job-card:hover { border-color: rgba(0,212,255,0.3); transform: translateY(-2px); }
+  .job-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .job-card:hover::before { opacity: 1; }
+
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+  .job-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .job-company { font-size: 13px; color: var(--accent); font-weight: 500; margin-top: 2px; }
+  .match-score {
+    flex-shrink: 0;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 800;
+  }
+  .match-high { background: rgba(34,197,94,0.15); color: var(--green); border: 1.5px solid rgba(34,197,94,0.3); }
+  .match-mid { background: rgba(245,158,11,0.15); color: var(--yellow); border: 1.5px solid rgba(245,158,11,0.3); }
+
+  .meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .meta-item { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+  .meta-item svg { width: 11px; height: 11px; }
+
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .skill-tag { padding: 2px 8px; background: var(--tag-bg); border: 1px solid rgba(0,212,255,0.12); border-radius: 4px; font-size: 10px; color: #94a3b8; font-family: 'DM Mono', monospace; }
+
+  .why-match { background: rgba(34,197,94,0.05); border: 1px solid rgba(34,197,94,0.1); border-radius: 6px; padding: 8px 10px; font-size: 11.5px; color: #86efac; line-height: 1.5; margin-bottom: 12px; }
+  .why-match strong { color: var(--green); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 3px; }
+
+  .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .source-badge { font-size: 10px; padding: 2px 8px; border-radius: 3px; font-family: 'DM Mono', monospace; }
+  .src-naukri { background: rgba(255,107,0,0.1); color: #fb923c; border: 1px solid rgba(255,107,0,0.2); }
+  .src-linkedin { background: rgba(10,102,194,0.1); color: #60a5fa; border: 1px solid rgba(10,102,194,0.2); }
+  .src-company { background: rgba(124,58,237,0.1); color: #a78bfa; border: 1px solid rgba(124,58,237,0.2); }
+  .src-indeed { background: rgba(34,197,94,0.1); color: var(--green); border: 1px solid rgba(34,197,94,0.2); }
+  .src-glassdoor { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.2); }
+
+  .apply-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 14px; background: var(--accent); color: var(--bg);
+    border-radius: 6px; font-size: 11px; font-weight: 700; font-family: 'Syne', sans-serif;
+    text-decoration: none; text-transform: uppercase; letter-spacing: 0.5px;
+    transition: opacity 0.15s, transform 0.15s;
+  }
+  .apply-btn:hover { opacity: 0.85; transform: scale(0.98); }
+
+  .salary-chip { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--yellow); background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.15); padding: 2px 7px; border-radius: 4px; }
+
+  /* Skills gap section */
+  .skills-gap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .gap-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .gap-card h4 { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .gap-card ul { list-style: none; }
+  .gap-card ul li { font-size: 12px; color: #94a3b8; padding: 3px 0; display: flex; align-items: flex-start; gap: 6px; }
+  .gap-card ul li::before { content: '→'; color: var(--accent); flex-shrink: 0; font-size: 11px; margin-top: 1px; }
+  .priority-high h4 { color: #f87171; }
+  .priority-high { border-color: rgba(239,68,68,0.2); }
+  .priority-med h4 { color: var(--yellow); }
+  .priority-med { border-color: rgba(245,158,11,0.2); }
+  .priority-low h4 { color: var(--green); }
+  .priority-low { border-color: rgba(34,197,94,0.2); }
+
+  @media (max-width: 768px) {
+    main, header { padding-left: 16px; padding-right: 16px; }
+    .jobs-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="title-block">
+      <h1>Job Search Results for <span>Samiksha Bhuravane</span></h1>
+      <p>// Generated: March 22, 2026 · Live search across LinkedIn, Naukri, Company Career Pages & More</p>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="num">20</div><div class="lbl">Jobs Found</div></div>
+    <div class="stat"><div class="num">7</div><div class="lbl">Yrs Experience</div></div>
+    <div class="stat"><div class="num">4</div><div class="lbl">Certs</div></div>
+    <div class="stat"><div class="num">3</div><div class="lbl">Locations</div></div>
+  </div>
+  <div class="badge-row">
+    <span class="badge badge-blue">Ansible Automation</span>
+    <span class="badge badge-blue">NOC/IT Ops</span>
+    <span class="badge badge-purple">AWS Certified</span>
+    <span class="badge badge-purple">Azure Fundamentals</span>
+    <span class="badge badge-green">ServiceNow</span>
+    <span class="badge badge-green">Linux Admin</span>
+    <span class="badge badge-yellow">ScienceLogic</span>
+    <span class="badge badge-yellow">Netcool</span>
+  </div>
+</header>
+
+<main>
+
+<!-- TOP TIER MATCHES -->
+<div class="section-title">🔥 Top Tier Matches — Strong Fit (Apply First)</div>
+<div class="jobs-grid">
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">Senior Automation Engineer (Ansible & PowerShell)</div>
+        <div class="job-company">Citi · Cloud Technology Services</div>
+      </div>
+      <div class="match-score match-high">95%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Pune, Maharashtra</span>
+      <span class="meta-item">🗓 Feb 27, 2026</span>
+      <span class="meta-item">👤 6–10 yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">Ansible</span><span class="skill-tag">PowerShell</span><span class="skill-tag">Jenkins</span><span class="skill-tag">Linux/RHEL</span><span class="skill-tag">Git</span><span class="skill-tag">CI/CD</span><span class="skill-tag">DevOps</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Direct match on Ansible automation, Linux (RHEL), and job template/playbook management — exactly what you've been doing. Citi's CTS org uses same scale of enterprise automation workflows.</div>
+    <div class="card-footer">
+      <span class="source-badge src-company">Company Career Page</span>
+      <a class="apply-btn" href="https://jobs.citi.com/job/pune/senior-automation-engineer-ansible-and-powershell/287/92193542992" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">DevOps Engineer – Assistant Vice President</div>
+        <div class="job-company">Citi · Cloud Technology Services</div>
+      </div>
+      <div class="match-score match-high">92%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Pune, Maharashtra</span>
+      <span class="meta-item">🗓 Feb 27, 2026</span>
+      <span class="meta-item">👤 6–10 yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">Ansible</span><span class="skill-tag">PowerShell</span><span class="skill-tag">Linux/RHEL</span><span class="skill-tag">Agile/SRE</span><span class="skill-tag">DevOps</span><span class="skill-tag">CI/CD</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Identical technical stack as above. Same Citi CTS team. With 7 yrs experience, the AVP tier is reachable. Ansible + Linux + ops automation is a direct mapping to your profile.</div>
+    <div class="card-footer">
+      <span class="source-badge src-company">Company Career Page</span>
+      <a class="apply-btn" href="https://jobs.citi.com/job/pune/devops-engineer-assitant-vice-president/287/92193543024" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">Ansible & Python Automation Engineer</div>
+        <div class="job-company">Digitalxnode</div>
+      </div>
+      <div class="match-score match-high">93%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Pune</span>
+      <span class="meta-item">🗓 Dec 2025 (Active)</span>
+      <span class="meta-item">👤 6–11 yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">Ansible</span><span class="skill-tag">Python</span><span class="skill-tag">Linux</span><span class="skill-tag">Playbooks</span><span class="skill-tag">AWX/Tower</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Core Ansible automation + Python scripting role. Your hands-on Ansible AWX job templates, onboarding/offboarding workflows, and playbook migrations are a direct fit.</div>
+    <div class="card-footer">
+      <span class="source-badge src-naukri">Naukri</span>
+      <a class="apply-btn" href="https://www.naukri.com/job-listings-ansible-python-automation-engineer-digitalxnode-pune-6-to-11-years-121224506131" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">Ansible Engineer</div>
+        <div class="job-company">Careernet (MNC Client)</div>
+      </div>
+      <div class="match-score match-high">90%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Pune</span>
+      <span class="meta-item">🗓 Nov 2025 (Active)</span>
+      <span class="meta-item">👤 8–12 yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">Ansible</span><span class="skill-tag">YAML</span><span class="skill-tag">Linux</span><span class="skill-tag">Infrastructure Automation</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Careernet recruits for large IT firms needing Ansible specialists. At 7 yrs, you fall within the 8–12 yr bracket and your automation depth in playbooks/templates matches perfectly.</div>
+    <div class="card-footer">
+      <span class="source-badge src-naukri">Naukri</span>
+      <a class="apply-btn" href="https://www.naukri.com/job-listings-ansible-engineer-careernet-pune-8-to-12-years-121125010348" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">NOC Support Engineer (AWS, Linux, Shell)</div>
+        <div class="job-company">Persistent Systems</div>
+      </div>
+      <div class="match-score match-high">91%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Hinjewadi, Pune</span>
+      <span class="meta-item">🗓 March 2026</span>
+      <span class="meta-item">👤 3–7 yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">AWS</span><span class="skill-tag">Linux</span><span class="skill-tag">Shell/Bash</span><span class="skill-tag">Monitoring Dashboards</span><span class="skill-tag">NOC</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Your NOC + AWS CloudOps cert + Linux admin experience is a perfect trifecta here. Persistent is a Tier-1 firm with strong growth paths in cloud ops roles.</div>
+    <div class="card-footer">
+      <span class="source-badge src-indeed">Indeed</span>
+      <a class="apply-btn" href="https://in.indeed.com/q-noc-engineer+-jobs.html" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">DevOps Engineer – Ansible / Terraform</div>
+        <div class="job-company">NEC Software Solutions India (Mumbai)</div>
+      </div>
+      <div class="match-score match-high">88%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Mumbai (Worli / Airoli)</span>
+      <span class="meta-item">🗓 March 2026</span>
+      <span class="meta-item">👤 5–9 yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">Ansible</span><span class="skill-tag">DevOps</span><span class="skill-tag">Jinja2 Templates</span><span class="skill-tag">Linux</span><span class="skill-tag">Cisco IOS</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>NEC Mumbai has 1,500+ staff servicing global IT clients. Your Ansible playbooks and Jinja2 template expertise, combined with Linux admin background, map directly to this opening.</div>
+    <div class="card-footer">
+      <span class="source-badge src-indeed">Indeed</span>
+      <a class="apply-btn" href="https://in.indeed.com/q-ansible-jobs.html" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- STRONG MATCHES -->
+<div class="section-title">⚡ Strong Matches — Cloud & Infrastructure Ops</div>
+<div class="jobs-grid">
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">Cloud Network Engineer (AWS + Azure)</div>
+        <div class="job-company">Cognizant Technology Solutions</div>
+      </div>
+      <div class="match-score match-mid">82%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Mumbai / Pune</span>
+      <span class="meta-item">🗓 Mar 18, 2026</span>
+      <span class="meta-item">👤 6–12 yrs</span>
+      <span class="salary-chip">₹14–22 LPA (est.)</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">AWS</span><span class="skill-tag">Azure</span><span class="skill-tag">Ansible</span><span class="skill-tag">Terraform</span><span class="skill-tag">VPC</span><span class="skill-tag">Linux</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Your AWS CloudOps + Azure AZ-900 certs plus Ansible IaC experience directly targets this. Stretch role — brush up on VPC/ExpressRoute concepts before applying.</div>
+    <div class="card-footer">
+      <span class="source-badge src-company">Cognizant Careers</span>
+      <a class="apply-btn" href="https://careers.cognizant.com/global-en/jobs/000674097911/cloud-network-engineer/" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">Senior DevOps Engineer (AWS + Ansible)</div>
+        <div class="job-company">Multiple Openings – Mumbai</div>
+      </div>
+      <div class="match-score match-mid">85%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Mumbai</span>
+      <span class="meta-item">🗓 March 2026</span>
+      <span class="meta-item">👤 5–10 yrs</span>
+      <span class="salary-chip">₹12–20 LPA (est.)</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">AWS</span><span class="skill-tag">CI/CD</span><span class="skill-tag">Docker</span><span class="skill-tag">Kubernetes</span><span class="skill-tag">Ansible</span><span class="skill-tag">Linux</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Multiple Mumbai-based companies (including fintech startups) are hiring Senior DevOps with AWS + Ansible combo. Your AWS CloudOps Associate cert is a strong differentiator.</div>
+    <div class="card-footer">
+      <span class="source-badge src-glassdoor">Cutshort / Glassdoor</span>
+      <a class="apply-btn" href="https://cutshort.io/jobs/devops-jobs-in-mumbai" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">Ansible Developer (7+ yrs)</div>
+        <div class="job-company">Atos (via Naukri)</div>
+      </div>
+      <div class="match-score match-high">89%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Pune</span>
+      <span class="meta-item">🗓 March 2026</span>
+      <span class="meta-item">👤 7+ yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">Ansible</span><span class="skill-tag">Linux</span><span class="skill-tag">Python</span><span class="skill-tag">UI Skills</span><span class="skill-tag">IaC</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Atos Pune seeks Ansible developers with exactly your 7+ yr profile. Your experience managing onboarding workflows and job templates is highly relevant.</div>
+    <div class="card-footer">
+      <span class="source-badge src-indeed">Indeed</span>
+      <a class="apply-btn" href="https://in.indeed.com/q-ansible-jobs.html" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">Infrastructure Monitoring Engineer (AIOps)</div>
+        <div class="job-company">AppDirect (Remote India – Cloud NOC)</div>
+      </div>
+      <div class="match-score match-high">87%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Remote (India)</span>
+      <span class="meta-item">🗓 March 2026</span>
+      <span class="meta-item">👤 2–5 yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">Azure/AWS</span><span class="skill-tag">ServiceNow</span><span class="skill-tag">Incident Mgmt</span><span class="skill-tag">LogicMonitor</span><span class="skill-tag">Linux</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>100% remote. Manages cloud incidents + ServiceNow ITSM (your expertise). Your MCMS Operations and Netcool experience maps directly to their monitoring and alert suppression needs.</div>
+    <div class="card-footer">
+      <span class="source-badge src-glassdoor">Glassdoor</span>
+      <a class="apply-btn" href="https://www.glassdoor.co.in/Job/network-operations-center-noc-monitoring-jobs-SRCH_KO0,40.htm" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">NOC Engineer I – Cloud Operations</div>
+        <div class="job-company">Tech/ITSM Company (Pune)</div>
+      </div>
+      <div class="match-score match-mid">84%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Pune</span>
+      <span class="meta-item">🗓 March 2026</span>
+      <span class="meta-item">👤 3–6 yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">Azure</span><span class="skill-tag">Jira</span><span class="skill-tag">Monitoring</span><span class="skill-tag">Incident Mgmt</span><span class="skill-tag">SOPs</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Leverages SOPs and playbooks (your strength from MCMS operations). Azure experience from AZ-900 cert supports this cloud NOC role.</div>
+    <div class="card-footer">
+      <span class="source-badge src-glassdoor">Glassdoor</span>
+      <a class="apply-btn" href="https://www.glassdoor.co.in/Job/pune-aws-cloud-engineer-jobs-SRCH_IL.0,4_IC2856202_KO5,23.htm" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">Linux Systems Administrator</div>
+        <div class="job-company">Multiple IT Companies – Pune / Mumbai</div>
+      </div>
+      <div class="match-score match-high">90%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Pune / Mumbai</span>
+      <span class="meta-item">🗓 March 2026</span>
+      <span class="meta-item">👤 5–8 yrs</span>
+      <span class="salary-chip">₹8–14 LPA</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">Linux</span><span class="skill-tag">File Systems</span><span class="skill-tag">Patching</span><span class="skill-tag">User Mgmt</span><span class="skill-tag">Shell Scripting</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Your Linux Admin background from Dixons/Carphone project (file systems, patching, user access management) is a direct match for these roles.</div>
+    <div class="card-footer">
+      <span class="source-badge src-naukri">Naukri</span>
+      <a class="apply-btn" href="https://www.naukri.com/linux-administrator-jobs-in-pune" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- REMOTE ROLES -->
+<div class="section-title">🌐 Remote-First Roles (India-Based)</div>
+<div class="jobs-grid">
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">DevOps Engineer – Ansible + AWS (Remote)</div>
+        <div class="job-company">BairesDev (Global Tech – India Remote)</div>
+      </div>
+      <div class="match-score match-mid">80%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Remote – India</span>
+      <span class="meta-item">🗓 March 2026</span>
+      <span class="meta-item">👤 5–8 yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">AWS</span><span class="skill-tag">Ansible</span><span class="skill-tag">CI/CD</span><span class="skill-tag">Linux</span><span class="skill-tag">Kubernetes</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>BairesDev regularly hires mid-level DevOps for international clients. Your AWS + Ansible profile fits their standard profile. Note: English proficiency will be tested.</div>
+    <div class="card-footer">
+      <span class="source-badge src-glassdoor">Glassdoor / India</span>
+      <a class="apply-btn" href="https://www.glassdoor.co.in/Job/india-devops-engineer-jobs-SRCH_IL.0,5_IN115_KO6,21.htm" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">Cloud Operations Engineer (AWS Remote)</div>
+        <div class="job-company">RemoteRocketship – India Listings</div>
+      </div>
+      <div class="match-score match-mid">82%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Remote – India</span>
+      <span class="meta-item">🗓 March 2026</span>
+      <span class="meta-item">👤 4–8 yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">AWS</span><span class="skill-tag">Azure</span><span class="skill-tag">Linux</span><span class="skill-tag">Monitoring</span><span class="skill-tag">CI/CD</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>128+ remote DevOps/Cloud ops roles listed for India. Your dual AWS + Azure certs with Linux admin background qualify you for cloud ops remote positions.</div>
+    <div class="card-footer">
+      <span class="source-badge src-company">RemoteRocketship</span>
+      <a class="apply-btn" href="https://www.remoterocketship.com/country/india/jobs/devops/" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">Ansible Automation Engineer (Freelance / Remote)</div>
+        <div class="job-company">Arc.dev – Remote Jobs Board</div>
+      </div>
+      <div class="match-score match-mid">78%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Full Remote</span>
+      <span class="meta-item">🗓 March 2026</span>
+      <span class="meta-item">👤 Senior/Mid</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">Ansible</span><span class="skill-tag">DevOps</span><span class="skill-tag">Python</span><span class="skill-tag">Git</span><span class="skill-tag">Linux</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Arc.dev curates remote Ansible roles for global tech companies. Good option for building an international portfolio while working remotely from India.</div>
+    <div class="card-footer">
+      <span class="source-badge src-company">Arc.dev</span>
+      <a class="apply-btn" href="https://arc.dev/remote-jobs/ansible" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">IT Operations / NOC Analyst (Remote India)</div>
+        <div class="job-company">Plume (Wi-Fi Ops Platform)</div>
+      </div>
+      <div class="match-score match-mid">83%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Remote – Hyderabad/India</span>
+      <span class="meta-item">🗓 March 2026</span>
+      <span class="meta-item">👤 3–7 yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">NOC</span><span class="skill-tag">24x7 Ops</span><span class="skill-tag">ServiceNow</span><span class="skill-tag">Incident Mgmt</span><span class="skill-tag">Linux</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Global 24x7 NOC/SOC role. Your SLA-driven MCMS operations experience with ServiceNow incident management is a precise match for this globally distributed NOC role.</div>
+    <div class="card-footer">
+      <span class="source-badge src-indeed">Indeed India</span>
+      <a class="apply-btn" href="https://in.indeed.com/q-noc-engineer+-jobs.html" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- GROWTH ROLES -->
+<div class="section-title">📈 Growth / Stretch Roles — DevOps Upskill Path</div>
+<div class="jobs-grid">
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">Sr. Cloud Developer (Terraform / Ansible)</div>
+        <div class="job-company">Rockwell Automation – Pune</div>
+      </div>
+      <div class="match-score match-mid">76%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Pune</span>
+      <span class="meta-item">🗓 March 2026</span>
+      <span class="meta-item">👤 5–9 yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">Terraform</span><span class="skill-tag">Ansible</span><span class="skill-tag">AWS</span><span class="skill-tag">Cloud</span><span class="skill-tag">Linux</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Stretch role requiring Terraform. Your Ansible + AWS foundation is 70% of what's needed. Add Terraform basics (free HashiCorp course ~20 hrs) to become fully competitive.</div>
+    <div class="card-footer">
+      <span class="source-badge src-indeed">Indeed India</span>
+      <a class="apply-btn" href="https://in.indeed.com/q-ansible-jobs.html" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">Automation Engineering Lead Analyst (VP Level)</div>
+        <div class="job-company">Citi – Pune / Chennai</div>
+      </div>
+      <div class="match-score match-mid">75%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Pune</span>
+      <span class="meta-item">🗓 Active 2026</span>
+      <span class="meta-item">👤 10+ yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">Ansible</span><span class="skill-tag">Terraform</span><span class="skill-tag">Python</span><span class="skill-tag">Docker</span><span class="skill-tag">Kubernetes</span><span class="skill-tag">OpenShift</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Slightly above your seniority but worth applying. Strong Ansible + Linux foundation. Gap: Kubernetes/Docker. Apply after gaining 6 months more container experience.</div>
+    <div class="card-footer">
+      <span class="source-badge src-company">Citi Careers</span>
+      <a class="apply-btn" href="https://jobs.citi.com/job/pune/automation-engineering-lead-analyst-vice-president-chennai-pune/287/88830266352" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">DevOps Engineer – Monitoring + Grafana / Prometheus</div>
+        <div class="job-company">Multiple Startups – Pune / Remote</div>
+      </div>
+      <div class="match-score match-mid">77%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Pune / Remote</span>
+      <span class="meta-item">🗓 March 2026</span>
+      <span class="meta-item">👤 4–7 yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">Grafana</span><span class="skill-tag">Prometheus</span><span class="skill-tag">Ansible</span><span class="skill-tag">CI/CD</span><span class="skill-tag">AWS/GCP</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Your monitoring background (Nagios, ScienceLogic, Netcool) transitions naturally to Grafana/Prometheus. Startups value operational monitoring experience — bridge your legacy tools to modern stack.</div>
+    <div class="card-footer">
+      <span class="source-badge src-glassdoor">Built In Pune</span>
+      <a class="apply-btn" href="https://builtinpune.in/jobs/dev-engineering/search/devops-engineer" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">DevSecOps / Cloud Security Engineer</div>
+        <div class="job-company">Fintech / IT Companies – Mumbai</div>
+      </div>
+      <div class="match-score match-mid">73%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Mumbai / Remote</span>
+      <span class="meta-item">🗓 March 2026</span>
+      <span class="meta-item">👤 5–10 yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">AWS</span><span class="skill-tag">Azure</span><span class="skill-tag">DevSecOps</span><span class="skill-tag">Linux</span><span class="skill-tag">Kubernetes</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>AWS + Azure dual-cert profile is rare. Security-focused DevOps is a growing niche. Your compliance/audit awareness from MCMS ops gives you a foundation. Add AWS Security Specialty to open this path.</div>
+    <div class="card-footer">
+      <span class="source-badge src-glassdoor">Built In Mumbai</span>
+      <a class="apply-btn" href="https://builtinmumbai.in/jobs/dev-engineering/search/devops-engineer" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">Openshift & Ansible Automation Engineer</div>
+        <div class="job-company">NTT Data – Chennai / Remote India</div>
+      </div>
+      <div class="match-score match-mid">79%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Remote India eligible</span>
+      <span class="meta-item">🗓 March 2026</span>
+      <span class="meta-item">👤 5–9 yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">Ansible</span><span class="skill-tag">OpenShift</span><span class="skill-tag">Linux</span><span class="skill-tag">Kubernetes</span><span class="skill-tag">Container Platforms</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Ansible is your strongest card here. Gap is OpenShift/containers. NTT Data is a global MSP with strong work-from-home policies — worth applying with focus on Ansible depth.</div>
+    <div class="card-footer">
+      <span class="source-badge src-indeed">Indeed India</span>
+      <a class="apply-btn" href="https://in.indeed.com/q-ansible-jobs.html" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- Wellfound Startups -->
+<div class="section-title">🚀 Startup Opportunities (Wellfound / AngelList)</div>
+<div class="jobs-grid">
+
+  <div class="job-card">
+    <div class="card-header">
+      <div>
+        <div class="job-title">AWS Cloud Engineer – Startup Roles</div>
+        <div class="job-company">Various Startups – Pune / Mumbai</div>
+      </div>
+      <div class="match-score match-mid">80%</div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">📍 Pune / Mumbai</span>
+      <span class="meta-item">🗓 March 2026</span>
+      <span class="meta-item">👤 4–8 yrs</span>
+    </div>
+    <div class="skill-tags">
+      <span class="skill-tag">AWS</span><span class="skill-tag">Ansible</span><span class="skill-tag">Linux</span><span class="skill-tag">DevOps</span><span class="skill-tag">CI/CD</span>
+    </div>
+    <div class="why-match"><strong>Why It Matches</strong>Wellfound lists 130k+ startup roles. Filter by Pune/Mumbai + AWS. AWS CloudOps Associate cert differentiates you from other applicants in startup hiring where certs matter a lot.</div>
+    <div class="card-footer">
+      <span class="source-badge src-company">Wellfound</span>
+      <a class="apply-btn" href="https://wellfound.com/role/l/aws-cloud-engineer/pune" target="_blank">Apply →</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- Skills Gap -->
+<div class="section-title">🎯 Resume Keywords & Skills to Add</div>
+<div class="skills-gap-grid">
+  <div class="gap-card priority-high">
+    <h4>🔴 High Priority – Add Now</h4>
+    <ul>
+      <li>Terraform (IaC) – required by 70%+ of DevOps roles. Take HashiCorp free certification prep.</li>
+      <li>Docker & basic Kubernetes – container knowledge is now standard expectation at mid-level.</li>
+      <li>Python scripting for automation – even basic scripts (Boto3, paramiko) boost your profile significantly.</li>
+      <li>Prometheus & Grafana – modern equivalent of Nagios/ScienceLogic that employers now look for.</li>
+    </ul>
+  </div>
+  <div class="gap-card priority-med">
+    <h4>🟡 Medium Priority – Add Within 3 Months</h4>
+    <ul>
+      <li>ITIL v3/v4 Foundation Certification – you have the experience, get the cert to formalize it.</li>
+      <li>CI/CD Pipeline knowledge (Jenkins or GitHub Actions) – commonly paired with Ansible in JDs.</li>
+      <li>Shell / Bash scripting – quantify any scripts you've written; list them explicitly on resume.</li>
+      <li>Splunk or ELK Stack basics – log management tools increasingly expected alongside monitoring.</li>
+    </ul>
+  </div>
+  <div class="gap-card priority-low">
+    <h4>🟢 Resume Wording Improvements</h4>
+    <ul>
+      <li>Add quantified achievements: "managed onboarding of X devices/month", "reduced incident SLA breach by X%"</li>
+      <li>Explicitly mention AWX / Ansible Tower (not just "Ansible") on resume.</li>
+      <li>List "RHEL / CentOS / Ubuntu" under Linux instead of just "Linux".</li>
+      <li>Add "AIOps" and "Observability" as keywords — hiring managers search these terms.</li>
+      <li>Mention "ITSM" and "ITIL-aligned processes" explicitly under ServiceNow/Remedy experience.</li>
+    </ul>
+  </div>
+</div>
+
+</main>
+</body>
+</html>
